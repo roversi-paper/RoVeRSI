@@ -21,16 +21,13 @@ This repository contains:
 
 ## Results in the paper
 
-ServeLearnBench Banking L1, 4 windows. Held-out test: each window's test tasks run with the agent's
-rules at the end of that window (178 tasks), scored against the official reference. Online: the
-official-reference accuracy of the agent's serving runs over the stream (336 tasks).
+RoVeRSI test scores on ServeLearnBench Banking L1, as reported in the paper. Noisy and Clean refer
+to the feedback used during evolution. Scores are multiplied by 100.
 
-| Feedback | Held-out test | Hidden-rule tasks (84) | Fully specified tasks (94) | Online |
-| --- | --- | --- | --- | --- |
-| Clean | 97.75 | 97.62 | 97.87 | 89.58 |
-| Systematic-30 (noisy) | 92.70 | 88.10 | 96.81 | 87.80 |
-
-LLM outputs are not deterministic, so a new run of the same configuration gives different numbers.
+| Feedback | Test score |
+| --- | --- |
+| Noisy | 92.70 |
+| Clean | 97.75 |
 
 ## The method
 
@@ -117,10 +114,9 @@ response on disk. An interrupted run resumes where it stopped with the same comm
 are never requested again, and nothing of an unfinished batch is finalized. On an infrastructure
 error (an episode or learner call that still fails after its retries) `run` stops with exit code 3;
 run the same command again; `pause.json` in the batch directory lists the failed calls and their
-errors. `--stop-after N` stops after N batches (a smoke test). A full run of the reported
-configuration makes roughly 2,000-3,000 agent episodes and 28 learner calls. Run one `run` command per
-run directory at a time. On Windows, keep run directories short (job file names include rule names)
-or enable long paths.
+errors. `--stop-after N` stops after N batches (a smoke test). Run one `run` command per run directory
+at a time. On Windows, keep run directories short (job file names include rule names) or enable long
+paths.
 
 A run directory holds:
 
@@ -160,12 +156,11 @@ before it); this configuration runs the whole stream that way.
 
 ## Data
 
-`data/banking_l1/` is described in its own [README](data/banking_l1/README.md). In short: 336
-serving tasks in 4 windows and 178 held-out test tasks (84 that depend on an unwritten rule, 94
-fully specified by the documents). Under systematic-30 feedback, a consistent wrong policy W*
-replaces the feedback reference of 28 serving tasks (8.3%): of the 101 serving tasks on which W*
-disagrees with the official reference, each is replaced with probability 0.3, chosen by a seeded
-hash before any run. Test tasks are always scored against the official reference.
+`data/banking_l1/` is described in its own [README](data/banking_l1/README.md). It contains 336 serving
+tasks across four windows and 178 held-out test tasks. The clean and noisy settings use the same
+serving tasks in the same order: 308 tasks share correct feedback references, while the noisy
+setting replaces the references for the remaining 28 tasks with incorrect decisions from a fixed
+policy. Test tasks use clean feedback references.
 
 ## Tests
 
@@ -179,6 +174,19 @@ removal, the ablations, that decisions never depend on rewards, resuming after a
 infrastructure failure, and replay of a finished run from its cache. `tests/test_data.py` checks the
 dataset against the feedback conditions and, with ServeLearnBench installed, that the code
 regenerates it byte for byte and that a prepared run uses exactly its references.
+
+## Citation
+
+If you use this code or data, please cite:
+
+```bibtex
+@misc{liu2026roversi,
+  title  = {{RoVeRSI}: Rolling-Verified Recursive Self-Improvement from Noisy Feedback in Batched Data Streams},
+  author = {Liu, Hui and Wu, Maggie and Dong, Ziwei and Han, Yan and Li, Juanhui and Wu, Xing and Sun, Hongye and Mao, Rui and Liu, Zhiji and He, Qi},
+  year   = {2026},
+  note   = {Technical report}
+}
+```
 
 ## Acknowledgements
 
