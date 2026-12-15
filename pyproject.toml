@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roversi"
+description = "RoVeRSI (Rolling-Verified Recursive Self-Improvement from Noisy Feedback): ServeLearnBench code and data"
+readme = "README.md"
+requires-python = ">=3.12"
+dynamic = ["version"]
+dependencies = [
+    "servelearnbench @ git+https://github.com/Infini-AI-Lab/ServeLearnBench.git@57aa919b5ae71d60c38a7ed559262447406f1e8b",
+    "openai>=2.0,<3",
+    "httpx>=0.27,<1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.dynamic]
+version = {attr = "roversi.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["roversi*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+
+[tool.ruff]
+line-length = 120
